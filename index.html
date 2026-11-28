@@ -38,9 +38,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 .ctl:active{transform:scale(.96)}
 .ctl.off{opacity:.3}
 #pause{flex:1.3;background:var(--ring)}
-#vol{flex:2.6;display:flex;gap:3px;background:#2c2822;border-radius:16px;padding:4px;margin-left:6px}
-#vol .ctl{background:transparent;color:var(--dim);min-height:76px}
-#vol .ctl.sel{background:var(--ink);color:var(--bg)}
+#follow{flex:1.7;margin-left:6px;background:#e6efe0}
+#follow.done{background:#2c2822;color:var(--dim);opacity:1}
 #grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow-y:auto;align-content:start;
   padding:4px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .tile{font:inherit;color:#fff;border:0;border-radius:16px;padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;
@@ -66,7 +65,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
       <div id="shield"></div>
       <div id="veil"><div class="big" id="vbig"></div><div class="small" id="vsmall"></div></div>
     </div>
-    <div id="prog"><i></i></div><div id="ver">v12</div>
+    <div id="prog"><i></i></div><div id="ver">v13</div>
     <div id="info"><div id="chname">Pop TV</div><div id="vtitle">Getting ready…</div></div>
     <div id="controls">
       <button id="prev" class="ctl off" type="button"><svg viewBox="0 0 24 24"><path d="M4 5h4v14H4zM21 5L10 12l11 7z"/></svg>Previous</button>
@@ -74,17 +73,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
       <button id="pause" class="ctl" type="button"><svg viewBox="0 0 24 24"><path id="pico" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span id="plab">Pause</span></button>
       <button id="fwd" class="ctl" type="button"><svg viewBox="0 0 24 24"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z"/></svg>Ahead 10</button>
       <button id="next" class="ctl off" type="button"><svg viewBox="0 0 24 24"><path d="M3 5l11 7-11 7zM16 5h4v14h-4z"/></svg>Next</button>
-      <div id="vol">
-        <button class="ctl" data-v="12" type="button"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/></svg>Quiet</button>
-        <button class="ctl" data-v="40" type="button"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Normal</button>
-        <button class="ctl" data-v="100" type="button"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Loud</button>
-      </div>
+      <button id="follow" class="ctl off" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg><span id="flab">More like this</span></button>
     </div>
   </section>
   <nav id="grid"></nav>
 </main>
 
-<script>document.write('<script src="channels.js?'+Date.now()+'"><\/script>')</script>
+<script>document.write('<script src="channels.js?'+Date.now()+'"><\/script><script src="creators.js?'+Date.now()+'"><\/script>')</script>
 <script>
 {
 const ICONS={
@@ -104,7 +99,7 @@ const CH=(window.POP_CHANNELS||[]).filter(c=>(c.videos&&c.videos.length)||(c.als
 const EVERY=window.POP_TOPUP_EVERY||3;
 const $=id=>document.getElementById(id);
 const DEBUG=/debug/.test(location.search+location.hash);
-const VER='v12';
+const VER='v13';
 /* Pick up new versions by itself: check every 5 minutes, reload between videos. */
 let updateReady=false;
 setInterval(()=>{fetch('index.html?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
@@ -121,16 +116,21 @@ const bad=new Set();
 let realAdNow=false,watched=0,posT=0,watchKey='',player=null,ready=false,item=null,userPaused=false,everPlayed=false,adLikely=false,lastT=-1,lastMove=Date.now(),stuck=0,fails=0,loadedAt=0;
 
 /* ---------- picking what to play ---------- */
+const CREATORS=window.POP_CREATORS||{};
+function creatorOf(it){if(!it)return null;if(it.ch)return it.ch;const c=it.id&&CREATORS[it.id];return c?c[0]:null}
+function follows(i){const s=st(i);return s.follow||(s.follow=[])}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function nextItem(i){
   const c=CH[i],s=st(i),vids=(c.videos||[]).filter(v=>!bad.has(v));
-  const from=c.alsoFrom||[];
-  if(from.length&&(!vids.length||s.since>=(c.topupEvery||EVERY))){
+  const fol=follows(i),from=(c.alsoFrom||[]).concat(fol);
+  const every=fol.length?Math.min(2,c.topupEvery||EVERY):(c.topupEvery||EVERY);   // followed creators come round every other video
+  if(from.length&&(!vids.length||s.since>=every||s.want)){
     s.since=0;
-    const ch=from[Math.floor(Math.random()*from.length)];
+    const ch=s.want||(fol.length&&Math.random()<.7?fol[Math.floor(Math.random()*fol.length)]:from[Math.floor(Math.random()*from.length)]);
+    s.want=null;
     const list='UULF'+ch.slice(2);           // channel's full-length uploads, newest first, no Shorts
-    if(!vids.length){const idx=s.pl||0;s.pl=(idx+1)%40;return{list,index:idx}}
-    return{list,index:Math.floor(Math.random()*15)};
+    if(!vids.length&&!fol.length){const idx=s.pl||0;s.pl=(idx+1)%40;return{list,index:idx,ch}}
+    return{list,index:Math.floor(Math.random()*20),ch};
   }
   if(!vids.length)return null;
   if(s.pos>=s.order.length||!s.order.length){
@@ -147,7 +147,7 @@ function play(it,start){
   const key=it.id||(it.list+':'+it.index);
   if(key!==watchKey){watchKey=key;watched=0;$('next').classList.add('off')}
   posT=start||0;
-  item=it;userPaused=false;setPauseLabel();stuck=0;unveil();setAd(false);lastT=-1;lastMove=Date.now();loadedAt=Date.now();
+  item=it;userPaused=false;setPauseLabel();setFollowLabel();stuck=0;unveil();setAd(false);lastT=-1;lastMove=Date.now();loadedAt=Date.now();
   const s=st(S.cur);s.item=it;s.t=start||0;save();
   $('vtitle').textContent='';
   if(!ready){pending=[it,start];return}
@@ -181,7 +181,7 @@ function remember(){            // uses the last known position of the video its
   const s=st(S.cur);s.item=currentItem();s.t=posT||0;save();
 }
 function currentItem(){
-  if(item&&item.list){try{const i=player.getPlaylistIndex();if(i>=0)return{list:item.list,index:i}}catch(e){}}
+  if(item&&item.list){try{const i=player.getPlaylistIndex();if(i>=0)return{list:item.list,index:i,ch:item.ch}}catch(e){}}
   return item;
 }
 
@@ -218,19 +218,24 @@ $('fwd').addEventListener('click',()=>seek(10));
 const NEXT_AFTER=20;
 $('next').addEventListener('click',()=>{if(ready&&watched>=NEXT_AFTER)advance()});
 $('pause').addEventListener('click',togglePause);
+/* "More like this": follow this video's creator on this channel. Their videos then come round every other video. */
+function setFollowLabel(){
+  const cr=creatorOf(item),f=follows(S.cur),done=cr&&f.includes(cr);
+  $('follow').classList.toggle('off',!cr);$('follow').classList.toggle('done',!!done);
+  $('flab').textContent=done?'More coming':'More like this';
+}
+$('follow').addEventListener('click',()=>{
+  const cr=creatorOf(item);if(!cr)return;
+  const f=follows(S.cur),s=st(S.cur);
+  if(!f.includes(cr)){f.push(cr);if(f.length>6)f.shift()}
+  s.want=cr;save();setFollowLabel();
+});
 $('prev').addEventListener('click',()=>{
   const s=st(S.cur);if(!ready||!s.hist||!s.hist.length)return;
   const h=s.hist.pop();save();$('prev').classList.toggle('off',!s.hist.length);
   play(h.item,Math.max(0,(h.t||0)-3));
 });
 
-/* ---------- volume ---------- */
-if(![12,40,100].includes(S.vol))S.vol=40;
-function setVol(v){S.vol=v;save();
-  document.querySelectorAll('#vol .ctl').forEach(b=>b.classList.toggle('sel',+b.dataset.v===v));
-  if(ready){try{player.unMute();player.setVolume(v)}catch(e){}}}
-$('vol').addEventListener('click',e=>{const b=e.target.closest('.ctl');if(b)setVol(+b.dataset.v)});
-setVol(S.vol);
 
 
 /* ---------- channel tiles ---------- */
@@ -256,7 +261,7 @@ function makePlayer(){
     events:{
       onReady(){ready=true;if(pending){const[p,t]=pending;pending=null;play(p,t)}else tune(S.cur,true)},
       onStateChange(e){
-        if(e.data===1){everPlayed=true;fails=0;if(!userPaused)unveil();try{player.unMute();player.setVolume(S.vol)}catch(x){}
+        if(e.data===1){everPlayed=true;fails=0;if(!userPaused)unveil();try{player.unMute();player.setVolume(100)}catch(x){}
           const d=player.getVideoData&&player.getVideoData();if(d&&d.title)$('vtitle').textContent=d.title}
         if(e.data===0){advance()}
       },

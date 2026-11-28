@@ -191,7 +191,8 @@ window.POP_CHANNELS = [
     color: "#3a3f47",
     videos: [],
     alsoFrom: [
-      "UCXIJgqnII2ZOINSWNOGFThA", // Fox News
+      "UC6ZFN9Tx6xh-skXCuRHCDpQ", // PBS NewsHour
+      "UC52X5wxOL_s5yw0dQk7NtgA", // Associated Press
     ],
   },
 ];

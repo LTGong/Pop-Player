@@ -12,7 +12,8 @@ What Pop can do:
 - Back 10 / Ahead 10: jump within the video.
 - Next: another video on this channel. Greyed out for the first 20 seconds of each new video,
   so it can't turn into rapid flicking.
-- Quiet / Normal / Loud: volume. Keep the tablet's own volume high; these work within it.
+- More like this: follow the creator of the video that's on. Their videos then come round every
+  other video on that channel (remembered on the tablet, up to 6 per channel).
 - Skip ad: YouTube's own button, bottom-right of the video, during ads.
 
 Checking for updates: the small grey text in the bottom-left shows the version and when the page
@@ -26,6 +27,7 @@ What it does by itself:
 
 ## Files
 - `index.html` — the app. You shouldn't need to touch it.
+- `creators.js` — who made each video (for More like this). Ask Claude to refresh it after adding videos.
 - `channels.js` — the channel list. This is the file you edit.
 
 ## Adding or removing videos
