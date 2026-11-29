@@ -40,6 +40,14 @@ window.POP_CHANNELS = [
       "YBncu56U6hI", // Testing 4 different splitters
       "l3ZZjhsM8g0", // DIY splitter from scrap metal
     ],
+    alsoFrom: [ // the "river": recent uploads from these creators are mixed in
+      "UCdvUuK_-WHo-VDoL5cdQ6ZQ", // All Wood Log Splitters
+      "UC2Vni9yuapURVemDLLc5pIg", // Forest Master
+      "UC-DG3EdpxwpkTXkt9L3dbzQ", // FergusonFirewood
+      "UCNtkEqFEthusyS2NTImXlZQ", // Twin City Firewood
+      "UC3Wn-1OF07pzPaFAbqWh9Og", // Willey's Firewood
+    ],
+    topupEvery: 1, // alternate: one hand-picked, one from the river
   },
   {
     name: "Old machines",
@@ -56,6 +64,13 @@ window.POP_CHANNELS = [
       "RcMRyTdsfPc", // Machines that built America's farms
       "kmruk_4HlYw", // Hit and miss engine generator set
     ],
+    alsoFrom: [ // the "river": recent uploads from these creators are mixed in
+      "UCflt6vD6DoZqDNOtI-wYEAw", // Hills Mill Homestead
+      "UCm8kvQiQVxJBiCj0Jgeuc1w", // The Barn Brothers
+      "UC2g-aSjsPKlIGpiVE7bjHAg", // oldSawyer
+      "UCBCjbg6Vnvv1qzrcXJFChxw", // Thomas PCGuru ENGINES
+    ],
+    topupEvery: 1, // alternate: one hand-picked, one from the river
   },
   {
     name: "Steam engines",
@@ -73,6 +88,11 @@ window.POP_CHANNELS = [
       "ulGUXsrdQ2Q", // Historic steam train back on track
       "6A6iS-PhDiU", // 1776: James Watt and the steam engine
     ],
+    alsoFrom: [ // the "river": recent uploads from these creators are mixed in
+      "UCjAWoJHoeHi64FCLn2AViSA", // Nevada Northern Railway
+      "UCTLzo1F-Wnghx8nUJDrJh8A", // Trains, Bridges & Tunnels
+    ],
+    topupEvery: 1, // alternate: one hand-picked, one from the river
   },
   {
     name: "World War II",
@@ -91,6 +111,13 @@ window.POP_CHANNELS = [
       "2kJJC2LSpsM", // Timelapse of the Normandy invasion
       "UVi8cmnmiws", // WWII: the global conflict
     ],
+    alsoFrom: [ // the "river": recent uploads from these creators are mixed in
+      "UCL33X_uLPV9VUFNocgfyqwQ", // The Battle Lens
+      "UCED-mVhtc9PDXcbAJne0tiQ", // Animated War Mapper
+      "UCfImqcZkL_nnDoJo61Gfruw", // War Maps Animated
+      "UC3fOzMSxcmCXZLmAM9vy1IQ", // War Stories
+    ],
+    topupEvery: 1, // alternate: one hand-picked, one from the river
   },
   {
     name: "How it works",
@@ -105,6 +132,13 @@ window.POP_CHANNELS = [
       "XCUkg0ut61I", // How a car engine works (3D)
       "bXdZCGpXd34", // How a car engine works
     ],
+    alsoFrom: [ // the "river": recent uploads from these creators are mixed in
+      "UC2bkHVIDjXS7sgrgjFtzOXQ", // engineerguy
+      "UCdp4_l1vPmpN-gDbUwhaRUQ", // Branch Education
+      "UCbtcMFuRIpCfgLI9rHwRCXw", // Exploded Works
+      "UChm59IBcPyuGFZcXA7wfWaA", // Powertrain Lab
+    ],
+    topupEvery: 1, // alternate: one hand-picked, one from the river
   },
   {
     name: "Pioneer stories",
@@ -157,6 +191,14 @@ window.POP_CHANNELS = [
       "nyx4-LPSPWQ", // Mother Machree
       "104AqKrSMKw", // John McCormack: Bonnie Mary of Argyle
     ],
+    alsoFrom: [ // the "river": recent uploads from these creators are mixed in
+      "UCki4oouUGhekjSDZJ6tI3Ng", // Pax41 Music Time Machine
+      "UChoFpAUlRgArnCafiojHVSA", // CatsPjamas1
+      "UC43oS1vZRDBWr3f2N7m8B8g", // The78Prof
+      "UCtRvrDqERePGnsZbXwHbQtA", // Tim Gracyk
+      "UCgrMKguiD918RSK9XQyTmKg", // John McDermott, Tenor
+    ],
+    topupEvery: 1, // alternate: one hand-picked, one from the river
   },
   {
     name: "Italian songs",
@@ -184,6 +226,11 @@ window.POP_CHANNELS = [
       "mufSkxC-s3Q", // Il Silenzio, Enschede
       "rcecHtuNl3k", // Il Silenzio
     ],
+    alsoFrom: [ // the "river": recent uploads from these creators are mixed in
+      "UC0p-xiJiMjLs5EO-vzBcdWw", // Il Volo
+      "UCixqWOOfwfjXqcwuJM9gsyA", // Folkert-Hans (Il Silenzio trumpet)
+    ],
+    topupEvery: 1, // alternate: one hand-picked, one from the river
   },
   {
     name: "News",

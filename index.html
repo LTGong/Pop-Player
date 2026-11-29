@@ -66,7 +66,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
       <div id="shield"></div>
       <div id="veil"><div class="big" id="vbig"></div><div class="small" id="vsmall"></div></div>
     </div>
-    <div id="prog"><i></i></div><div id="ver">v19</div>
+    <div id="prog"><i></i></div><div id="ver">v20</div>
     <div id="info"><div id="chname">Pop TV</div><div id="vtitle">Getting ready…</div></div>
     <div id="controls">
       <button id="prev" class="ctl off" type="button"><svg viewBox="0 0 24 24"><path d="M4 5h4v14H4zM21 5L10 12l11 7z"/></svg>Previous</button>
@@ -101,7 +101,7 @@ const CH=(window.POP_CHANNELS||[]).filter(c=>(c.videos&&c.videos.length)||(c.als
 const EVERY=window.POP_TOPUP_EVERY||3;
 const $=id=>document.getElementById(id);
 const DEBUG=/debug/.test(location.search+location.hash);
-const VER='v19';
+const VER='v20';
 /* Pick up new versions by itself: check every 5 minutes, reload between videos. */
 let updateReady=false;
 setInterval(()=>{fetch('index.html?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
@@ -123,7 +123,7 @@ function creatorOf(it){if(!it)return null;if(it.ch)return it.ch;const c=it.id&&C
 function follows(i){const s=st(i);return s.follow||(s.follow=[])}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 /* No repeats too soon: each channel remembers its last plays (a small ring) and steers around them. */
-const RING=15;
+const RING=60;
 function markRecent(i,key){if(!key)return;const s=st(i);s.recent=(s.recent||[]).filter(k=>k!==key).concat([key]).slice(-RING)}
 const isRecent=(i,key)=>(st(i).recent||[]).includes(key);
 function nextItem(i){
@@ -136,11 +136,11 @@ function nextItem(i){
     s.want=null;
     const list='UULF'+ch.slice(2);           // channel's full-length uploads, newest first, no Shorts
     if(!vids.length&&!fol.length){const idx=s.pl||0;s.pl=(idx+1)%40;return{list,index:idx,ch}}
-    let idx=0;for(let k=0;k<12;k++){idx=Math.floor(Math.random()*20);if(!isRecent(i,list+':'+idx))break}
+    let idx=0;for(let k=0;k<12;k++){idx=Math.floor(Math.random()*Math.min(50,(S.plen&&S.plen[list])||15));   // learn each creator's list length as we goif(!isRecent(i,list+':'+idx))break}
     return{list,index:idx,ch};
   }
   if(!vids.length)return null;
-  const ring=Math.min(RING,Math.floor(vids.length/2));     // never block more than half the list
+  const ring=Math.max(1,Math.min(RING,vids.length-2));     // a hand-picked video waits until nearly all the others have played
   for(let tries=0;tries<vids.length*2;tries++){
     if(s.pos>=s.order.length||!s.order.length){
       s.order=shuffle(vids);
@@ -278,7 +278,7 @@ function makePlayer(){
       onStateChange(e){
         if(e.data===1&&(userPaused||(document.hidden&&hiddenPaused))){try{player.pauseVideo()}catch(x){}return}
         if(e.data===1){everPlayed=true;fails=0;if(!userPaused)unveil();try{player.unMute();player.setVolume(100)}catch(x){}
-          const d=player.getVideoData&&player.getVideoData();if(d&&d.title)$('vtitle').textContent=d.title;if(d&&d.video_id&&item&&item.list)markRecent(S.cur,d.video_id)}
+          const d=player.getVideoData&&player.getVideoData();if(d&&d.title)$('vtitle').textContent=d.title;if(d&&d.video_id&&item&&item.list){markRecent(S.cur,d.video_id);try{const n=(player.getPlaylist()||[]).length;if(n){S.plen=S.plen||{};S.plen[item.list]=n;save()}}catch(x){}}}
         if(e.data===0){advance()}
       },
       onError(){
