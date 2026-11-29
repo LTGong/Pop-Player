@@ -65,7 +65,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
       <div id="shield"></div>
       <div id="veil"><div class="big" id="vbig"></div><div class="small" id="vsmall"></div></div>
     </div>
-    <div id="prog"><i></i></div><div id="ver">v13</div>
+    <div id="prog"><i></i></div><div id="ver">v14</div>
     <div id="info"><div id="chname">Pop TV</div><div id="vtitle">Getting ready…</div></div>
     <div id="controls">
       <button id="prev" class="ctl off" type="button"><svg viewBox="0 0 24 24"><path d="M4 5h4v14H4zM21 5L10 12l11 7z"/></svg>Previous</button>
@@ -99,7 +99,7 @@ const CH=(window.POP_CHANNELS||[]).filter(c=>(c.videos&&c.videos.length)||(c.als
 const EVERY=window.POP_TOPUP_EVERY||3;
 const $=id=>document.getElementById(id);
 const DEBUG=/debug/.test(location.search+location.hash);
-const VER='v13';
+const VER='v14';
 /* Pick up new versions by itself: check every 5 minutes, reload between videos. */
 let updateReady=false;
 setInterval(()=>{fetch('index.html?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
@@ -200,14 +200,13 @@ function setPauseLabel(){
 }
 function togglePause(){
   if(!ready)return;
-  if(userPaused||!everPlayed){resume();return}
+  if(userPaused||(!everPlayed&&!realAdNow)){resume();return}   // (before anything has played, a tap means "start")
   try{player.pauseVideo()}catch(e){}
   remember();userPaused=true;setPauseLabel();
   veil('Paused','Tap to keep watching',PLAY);
 }
 $('shield').addEventListener('click',()=>{       // tapping the video pauses or plays, like YouTube
   if(!ready)return;
-  if(adLikely&&!userPaused){if(!everPlayed)resume();return}
   togglePause();
 });
 const seek=d=>{if(!ready||realAdNow)return;try{const t=player.getCurrentTime()||0,dur=player.getDuration()||0;
