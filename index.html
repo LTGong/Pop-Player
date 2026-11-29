@@ -66,7 +66,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
       <div id="shield"></div>
       <div id="veil"><div class="big" id="vbig"></div><div class="small" id="vsmall"></div></div>
     </div>
-    <div id="prog"><i></i></div><div id="ver">v18</div>
+    <div id="prog"><i></i></div><div id="ver">v19</div>
     <div id="info"><div id="chname">Pop TV</div><div id="vtitle">Getting ready…</div></div>
     <div id="controls">
       <button id="prev" class="ctl off" type="button"><svg viewBox="0 0 24 24"><path d="M4 5h4v14H4zM21 5L10 12l11 7z"/></svg>Previous</button>
@@ -101,7 +101,7 @@ const CH=(window.POP_CHANNELS||[]).filter(c=>(c.videos&&c.videos.length)||(c.als
 const EVERY=window.POP_TOPUP_EVERY||3;
 const $=id=>document.getElementById(id);
 const DEBUG=/debug/.test(location.search+location.hash);
-const VER='v18';
+const VER='v19';
 /* Pick up new versions by itself: check every 5 minutes, reload between videos. */
 let updateReady=false;
 setInterval(()=>{fetch('index.html?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
@@ -157,7 +157,7 @@ function nextItem(i){
   s.since++;return{id:vids[Math.floor(Math.random()*vids.length)]};
 }
 function play(it,start){
-  if(ready&&adLikely){setAd(false);pending=[it,start];makePlayer();return}
+  if(ready&&realAdNow){setAd(false);realAdNow=false;pending=[it,start];makePlayer();return}   // rebuild only mid-ad, not while merely loading
   const key=it.id||(it.list+':'+it.index);
   markRecent(S.cur,key);
   if(key!==watchKey){watchKey=key;watched=0;$('next').classList.add('off')}
