@@ -65,7 +65,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
       <div id="shield"></div>
       <div id="veil"><div class="big" id="vbig"></div><div class="small" id="vsmall"></div></div>
     </div>
-    <div id="prog"><i></i></div><div id="ver">v15</div>
+    <div id="prog"><i></i></div><div id="ver">v16</div>
     <div id="info"><div id="chname">Pop TV</div><div id="vtitle">Getting ready…</div></div>
     <div id="controls">
       <button id="prev" class="ctl off" type="button"><svg viewBox="0 0 24 24"><path d="M4 5h4v14H4zM21 5L10 12l11 7z"/></svg>Previous</button>
@@ -99,7 +99,7 @@ const CH=(window.POP_CHANNELS||[]).filter(c=>(c.videos&&c.videos.length)||(c.als
 const EVERY=window.POP_TOPUP_EVERY||3;
 const $=id=>document.getElementById(id);
 const DEBUG=/debug/.test(location.search+location.hash);
-const VER='v15';
+const VER='v16';
 /* Pick up new versions by itself: check every 5 minutes, reload between videos. */
 let updateReady=false;
 setInterval(()=>{fetch('index.html?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
@@ -261,6 +261,7 @@ function makePlayer(){
     events:{
       onReady(){ready=true;if(pending){const[p,t]=pending;pending=null;play(p,t)}else tune(S.cur,true)},
       onStateChange(e){
+        if(e.data===1&&(userPaused||(document.hidden&&hiddenPaused))){try{player.pauseVideo()}catch(x){}return}
         if(e.data===1){everPlayed=true;fails=0;if(!userPaused)unveil();try{player.unMute();player.setVolume(100)}catch(x){}
           const d=player.getVideoData&&player.getVideoData();if(d&&d.title)$('vtitle').textContent=d.title}
         if(e.data===0){advance()}
@@ -280,7 +281,19 @@ function loadAPI(){const s=document.createElement('script');s.src='https://www.y
 loadAPI();
 
 /* ---------- watchdog: keeps things moving on its own ---------- */
+/* Quiet guard: while paused (by Pop, or because the page is hidden), if YouTube's player makes any
+   progress on its own (an ad, a resume), pause it again straight away. Counted in ?debug. */
+let quietT=null;
 setInterval(()=>{
+  const quiet=ready&&(userPaused||(document.hidden&&hiddenPaused));
+  if(quiet){let qt=0,qs=-1;try{qt=player.getCurrentTime()||0;qs=player.getPlayerState()}catch(e){}
+    if(qs===1||qs===3||(quietT!==null&&Math.abs(qt-quietT)>0.5)){
+      try{player.pauseVideo()}catch(e){}
+      S.stray={n:((S.stray&&S.stray.n)||0)+1,at:new Date().toLocaleString()};save();
+      try{qt=player.getCurrentTime()||0}catch(e){}
+    }
+    quietT=qt;
+  }else quietT=null;
   if(document.hidden)return;
   if(!navigator.onLine){veil('Waiting for the internet','The picture will come back by itself');return}
   if(!ready){
@@ -296,7 +309,7 @@ setInterval(()=>{
   const moving=Math.abs(t-lastT)>0.2;
   const realAd=(state===-1&&moving)||(state===1&&!moving&&everPlayed);
   const ad=realAd||state===-1||state===3||state===5;   // anything that isn't the video itself playing
-  if(DEBUG)$('ver').textContent=VER+'  state '+state+'  t '+t.toFixed(1)+'  ad '+ad+'  paused '+userPaused+'  '+innerWidth+'x'+innerHeight+'\n'+navigator.userAgent;
+  if(DEBUG)$('ver').textContent=VER+'  state '+state+'  t '+t.toFixed(1)+'  ad '+ad+'  paused '+userPaused+'  '+innerWidth+'x'+innerHeight+'  stray sound stopped: '+(S.stray?S.stray.n+' (last '+S.stray.at+')':'never')+'\n'+navigator.userAgent;
   if(ad!==adLikely)setAd(ad);
   if(state===1&&!realAd){if(moving)watched+=Math.min(Math.abs(t-lastT),3);posT=t}
   $('next').classList.toggle('off',watched<NEXT_AFTER);
