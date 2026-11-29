@@ -49,6 +49,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 .tile.on{outline-color:var(--ring)}
 .tile.on::after{content:"Playing";position:absolute;top:8px;right:8px;font-size:16px;font-weight:700;background:var(--ring);color:#14120f;border-radius:20px;padding:2px 12px}
 .tile:active{transform:scale(.97)}
+#night{position:fixed;inset:0;z-index:30;background:#000;opacity:0;pointer-events:none;transition:opacity 60s linear}
 @media (orientation:portrait){
   #app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
   #screen{max-height:none}
@@ -65,7 +66,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
       <div id="shield"></div>
       <div id="veil"><div class="big" id="vbig"></div><div class="small" id="vsmall"></div></div>
     </div>
-    <div id="prog"><i></i></div><div id="ver">v16</div>
+    <div id="prog"><i></i></div><div id="ver">v17</div>
     <div id="info"><div id="chname">Pop TV</div><div id="vtitle">Getting ready…</div></div>
     <div id="controls">
       <button id="prev" class="ctl off" type="button"><svg viewBox="0 0 24 24"><path d="M4 5h4v14H4zM21 5L10 12l11 7z"/></svg>Previous</button>
@@ -78,6 +79,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
   </section>
   <nav id="grid"></nav>
 </main>
+<div id="night"></div>
 
 <script>document.write('<script src="channels.js?'+Date.now()+'"><\/script><script src="creators.js?'+Date.now()+'"><\/script>')</script>
 <script>
@@ -99,7 +101,7 @@ const CH=(window.POP_CHANNELS||[]).filter(c=>(c.videos&&c.videos.length)||(c.als
 const EVERY=window.POP_TOPUP_EVERY||3;
 const $=id=>document.getElementById(id);
 const DEBUG=/debug/.test(location.search+location.hash);
-const VER='v16';
+const VER='v17';
 /* Pick up new versions by itself: check every 5 minutes, reload between videos. */
 let updateReady=false;
 setInterval(()=>{fetch('index.html?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
@@ -344,6 +346,33 @@ try{bc=new BroadcastChannel('popTV');bc.onmessage=()=>{
   userPaused=true;hiddenPaused=false;setPauseLabel();veil('Paused','Pop TV is open somewhere else. Tap to watch here.',PLAY)};
   bc.postMessage('playing-here')}catch(e){}
 window.addEventListener('pagehide',remember);
+/* ---------- night dimming: follows the sun where Pop lives, ramping over about an hour ---------- */
+function sunTimes(day,lat,lon){            // sunrise/sunset (ms) for the local calendar day, standard sunrise equation
+  const r=Math.PI/180,noon=new Date(day.getFullYear(),day.getMonth(),day.getDate(),12).getTime();
+  const n=Math.round(noon/864e5+2440587.5-2451545+0.0008),J=n-lon/360;
+  const M=(357.5291+0.98560028*J)%360,C=1.9148*Math.sin(M*r)+0.02*Math.sin(2*M*r)+0.0003*Math.sin(3*M*r);
+  const L=(M+C+180+102.9372)%360,Jt=2451545+J+0.0053*Math.sin(M*r)-0.0069*Math.sin(2*L*r);
+  const sd=Math.sin(L*r)*Math.sin(23.4397*r),cd=Math.cos(Math.asin(sd));
+  const cw=(Math.sin(-0.833*r)-Math.sin(lat*r)*sd)/(Math.cos(lat*r)*cd);
+  if(cw<-1||cw>1)return null;
+  const w=Math.acos(cw)/r/360,ms=j=>(j-2440587.5)*864e5;
+  return[ms(Jt-w),ms(Jt+w)];
+}
+function nightLevel(now){
+  const place=window.POP_PLACE,H=36e5,ramp=H;   // fade over the hour around sunset and sunrise
+  let rise,set;
+  if(place&&isFinite(place.lat)&&isFinite(place.lon)){const t=sunTimes(new Date(now),place.lat,place.lon);if(!t)return 0;[rise,set]=t}
+  else{const d=new Date(now);rise=new Date(d.getFullYear(),d.getMonth(),d.getDate(),7).getTime();set=new Date(d.getFullYear(),d.getMonth(),d.getDate(),19).getTime()}
+  const morning=Math.min(1,Math.max(0,((rise+ramp/2)-now)/ramp));
+  const evening=Math.min(1,Math.max(0,(now-(set-ramp/2))/ramp));
+  return Math.max(morning,evening);
+}
+function applyNight(){
+  const lvl=/night/.test(location.search)?1:nightLevel(Date.now());
+  const max=window.POP_NIGHT_DIM==null?0.5:window.POP_NIGHT_DIM;
+  $('night').style.opacity=(lvl*max).toFixed(3);
+}
+$('night').style.transition='none';applyNight();void $('night').offsetWidth;$('night').style.transition='';setInterval(applyNight,60000);
 window.__pop={get player(){return player},get state(){return{item,userPaused,everPlayed,adLikely,lastT,stuck}}};  // for debugging
 
 document.documentElement.style.setProperty('--rows',Math.min(5,Math.max(3,Math.ceil(CH.length/2))));

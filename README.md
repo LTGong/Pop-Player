@@ -61,3 +61,13 @@ YouTube won't play inside a file opened straight from the tablet, so the two fil
 - Turn off the screen timeout or set it long, and keep the tablet plugged in.
 
 If autoplay is blocked, Pop TV shows a big "Tap here to start". One tap fixes it.
+
+## Night dimming
+The screen dims gently (over about an hour) around sunset and brightens around sunrise.
+Set `POP_PLACE` and `POP_NIGHT_DIM` at the bottom of `channels.js`. Add `?night` to the address to preview the night look.
+
+## Ideas for later
+- Voice feedback button: Pop presses it and says what he'd like ("volume up", "more Paul Robeson");
+  the recording goes to Liam. Needs somewhere to store recordings, so it's a bigger step.
+- Chess-piece AI companions (the original plan's next phase).
+- Scrubbing with a preview, if Back 10 / Ahead 10 turn out not to be enough.

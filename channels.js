@@ -199,3 +199,10 @@ window.POP_CHANNELS = [
 
 // How many hand-picked videos to play before slipping in one from "alsoFrom".
 window.POP_TOPUP_EVERY = 3;
+
+// Night dimming: the screen darkens gently around sunset and brightens around sunrise.
+// Put Pop's town's latitude/longitude here (west and south are negative), e.g. { lat: 40.71, lon: -74.01 }.
+// Without it, Pop TV assumes sunrise at 7 am and sunset at 7 pm.
+window.POP_PLACE = null;
+// How dark night gets: 0 = no dimming, 0.5 = half as bright, 0.8 = very dark.
+window.POP_NIGHT_DIM = 0.5;
