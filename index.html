@@ -66,7 +66,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
       <div id="shield"></div>
       <div id="veil"><div class="big" id="vbig"></div><div class="small" id="vsmall"></div></div>
     </div>
-    <div id="prog"><i></i></div><div id="ver">v17</div>
+    <div id="prog"><i></i></div><div id="ver">v18</div>
     <div id="info"><div id="chname">Pop TV</div><div id="vtitle">Getting ready…</div></div>
     <div id="controls">
       <button id="prev" class="ctl off" type="button"><svg viewBox="0 0 24 24"><path d="M4 5h4v14H4zM21 5L10 12l11 7z"/></svg>Previous</button>
@@ -101,7 +101,7 @@ const CH=(window.POP_CHANNELS||[]).filter(c=>(c.videos&&c.videos.length)||(c.als
 const EVERY=window.POP_TOPUP_EVERY||3;
 const $=id=>document.getElementById(id);
 const DEBUG=/debug/.test(location.search+location.hash);
-const VER='v17';
+const VER='v18';
 /* Pick up new versions by itself: check every 5 minutes, reload between videos. */
 let updateReady=false;
 setInterval(()=>{fetch('index.html?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
@@ -122,6 +122,10 @@ const CREATORS=window.POP_CREATORS||{};
 function creatorOf(it){if(!it)return null;if(it.ch)return it.ch;const c=it.id&&CREATORS[it.id];return c?c[0]:null}
 function follows(i){const s=st(i);return s.follow||(s.follow=[])}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* No repeats too soon: each channel remembers its last plays (a small ring) and steers around them. */
+const RING=15;
+function markRecent(i,key){if(!key)return;const s=st(i);s.recent=(s.recent||[]).filter(k=>k!==key).concat([key]).slice(-RING)}
+const isRecent=(i,key)=>(st(i).recent||[]).includes(key);
 function nextItem(i){
   const c=CH[i],s=st(i),vids=(c.videos||[]).filter(v=>!bad.has(v));
   const fol=follows(i),from=(c.alsoFrom||[]).concat(fol);
@@ -132,21 +136,30 @@ function nextItem(i){
     s.want=null;
     const list='UULF'+ch.slice(2);           // channel's full-length uploads, newest first, no Shorts
     if(!vids.length&&!fol.length){const idx=s.pl||0;s.pl=(idx+1)%40;return{list,index:idx,ch}}
-    return{list,index:Math.floor(Math.random()*20),ch};
+    let idx=0;for(let k=0;k<12;k++){idx=Math.floor(Math.random()*20);if(!isRecent(i,list+':'+idx))break}
+    return{list,index:idx,ch};
   }
   if(!vids.length)return null;
-  if(s.pos>=s.order.length||!s.order.length){
-    const last=s.order[s.order.length-1];
-    s.order=shuffle(vids);
-    if(s.order.length>1&&s.order[0]===last)s.order.push(s.order.shift());
-    s.pos=0;
+  const ring=Math.min(RING,Math.floor(vids.length/2));     // never block more than half the list
+  for(let tries=0;tries<vids.length*2;tries++){
+    if(s.pos>=s.order.length||!s.order.length){
+      s.order=shuffle(vids);
+      const fresh=s.order.filter(v=>!isRecent(i,v)),old=s.order.filter(v=>isRecent(i,v));
+      s.order=fresh.concat(old);                            // recently seen ones go to the back of the new round
+      s.pos=0;
+    }
+    const id=s.order[s.pos++];
+    if(bad.has(id))continue;
+    const recentIdx=(s.recent||[]).lastIndexOf(id),age=recentIdx<0?Infinity:(s.recent.length-1-recentIdx);
+    if(age<ring)continue;
+    s.since++;return{id};
   }
-  const id=s.order[s.pos++];s.since++;
-  return bad.has(id)?nextItem(i):{id};
+  s.since++;return{id:vids[Math.floor(Math.random()*vids.length)]};
 }
 function play(it,start){
   if(ready&&adLikely){setAd(false);pending=[it,start];makePlayer();return}
   const key=it.id||(it.list+':'+it.index);
+  markRecent(S.cur,key);
   if(key!==watchKey){watchKey=key;watched=0;$('next').classList.add('off')}
   posT=start||0;
   item=it;userPaused=false;setPauseLabel();setFollowLabel();stuck=0;unveil();setAd(false);lastT=-1;lastMove=Date.now();loadedAt=Date.now();
@@ -265,7 +278,7 @@ function makePlayer(){
       onStateChange(e){
         if(e.data===1&&(userPaused||(document.hidden&&hiddenPaused))){try{player.pauseVideo()}catch(x){}return}
         if(e.data===1){everPlayed=true;fails=0;if(!userPaused)unveil();try{player.unMute();player.setVolume(100)}catch(x){}
-          const d=player.getVideoData&&player.getVideoData();if(d&&d.title)$('vtitle').textContent=d.title}
+          const d=player.getVideoData&&player.getVideoData();if(d&&d.title)$('vtitle').textContent=d.title;if(d&&d.video_id&&item&&item.list)markRecent(S.cur,d.video_id)}
         if(e.data===0){advance()}
       },
       onError(){
