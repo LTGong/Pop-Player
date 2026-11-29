@@ -81,6 +81,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 </main>
 <div id="night"></div>
 
+<script>/* Safety net, kept separate so it survives a mistake in the main script: if Pop TV failed to start, try again every 10 minutes (picks up a fixed version). */
+setTimeout(function(){if(!window.__pop)location.reload()},600000);</script>
 <script>document.write('<script src="channels.js?'+Date.now()+'"><\/script><script src="creators.js?'+Date.now()+'"><\/script>')</script>
 <script>
 {
@@ -136,7 +138,7 @@ function nextItem(i){
     s.want=null;
     const list='UULF'+ch.slice(2);           // channel's full-length uploads, newest first, no Shorts
     if(!vids.length&&!fol.length){const idx=s.pl||0;s.pl=(idx+1)%40;return{list,index:idx,ch}}
-    let idx=0;for(let k=0;k<12;k++){idx=Math.floor(Math.random()*Math.min(50,(S.plen&&S.plen[list])||15));   // learn each creator's list length as we goif(!isRecent(i,list+':'+idx))break}
+    let idx=0;for(let k=0;k<12;k++){idx=Math.floor(Math.random()*Math.min(50,(S.plen&&S.plen[list])||15));if(!isRecent(i,list+':'+idx))break}
     return{list,index:idx,ch};
   }
   if(!vids.length)return null;
